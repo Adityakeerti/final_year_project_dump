@@ -1,0 +1,3 @@
+cd "/home/aditya/Desktop/STUDY/FinalYear Project/project"
+.venv/bin/python main.py
+.venv/bin/python main.py --top-n 20

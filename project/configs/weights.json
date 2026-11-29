@@ -1,0 +1,23 @@
+{
+  "weights": {
+    "cov_must": 0.1,
+    "cov_duty": 0.1,
+    "cov_nice": 0.0,
+    "cov_recent": 0.1,
+    "neg": -0.1,
+    "bm25": 0.1,
+    "skill_ev": 0.05,
+    "exp_fit": 0.1,
+    "constraint": 0.2
+  },
+  "tuned_on": [
+    "JD2",
+    "JD3"
+  ],
+  "objective": "mean nDCG@10",
+  "date": "2026-11-26",
+  "dev_ndcg10_default": 0.8166912766909811,
+  "dev_ndcg10_tuned": 0.9334363975551219,
+  "test_ndcg10_default": 0.7709239515306355,
+  "test_ndcg10_tuned": 0.8752920903039225
+}

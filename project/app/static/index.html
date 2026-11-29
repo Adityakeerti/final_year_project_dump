@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hire Sense</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">HS</span> Hire Sense <span class="sub">Candidate Ranking</span></div>
+    <div id="status" class="status">Connecting…</div>
+  </header>
+
+  <main class="layout">
+    <section class="panel" aria-labelledby="jd-h">
+      <h2 id="jd-h">Job description</h2>
+      <label class="field">Sample job
+        <select id="sample"><option value="">— paste your own —</option></select>
+      </label>
+      <label class="field">Job description text
+        <textarea id="jd" rows="16" placeholder="Paste a job description (responsibilities, must-have, nice-to-have, location, experience, notice period)…"></textarea>
+      </label>
+      <div class="row">
+        <label class="field grow">Candidate pool <select id="pool"></select></label>
+        <label class="field small">Show top
+          <select id="topn"><option>25</option><option selected>50</option><option>100</option><option>200</option></select>
+        </label>
+      </div>
+      <div class="row">
+        <label class="btn secondary file">Load .txt / .md<input id="file" type="file" accept=".txt,.md,text/plain"></label>
+        <button id="rank" class="btn primary grow">Rank candidates</button>
+      </div>
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div id="job" class="job" hidden>
+        <h3>What the engine understood</h3>
+        <dl id="job-facts" class="facts"></dl>
+        <div id="job-reqs"></div>
+      </div>
+    </section>
+
+    <section class="results" aria-labelledby="res-h">
+      <div class="results-head">
+        <h2 id="res-h">Shortlist</h2>
+        <div class="meta" id="meta">Run a search to see ranked candidates.</div>
+        <button id="export" class="btn secondary" disabled>Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table id="table" hidden>
+          <thead><tr>
+            <th class="num">#</th><th>Candidate</th><th>Requirement fit</th><th class="num">Score</th>
+            <th class="num">Exp.</th><th>Location</th><th>Integrity</th><th>Availability</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="footnote">Scores rank candidates for this job only. Integrity flags are automatic checks for
+        inconsistent claims and need human review. Availability is shown separately and does not affect the score.</p>
+    </section>
+  </main>
+
+  <aside id="drawer" class="drawer" hidden aria-label="Candidate details">
+    <div class="drawer-head"><h2 id="d-title">Candidate</h2><button id="d-close" class="btn secondary">Close</button></div>
+    <div id="d-body"></div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

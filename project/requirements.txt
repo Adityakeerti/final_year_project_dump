@@ -1,0 +1,16 @@
+# Core dependencies for SmartHire AI Screening Engine (CPU-compatible)
+torch>=2.0.0
+transformers>=4.30.0
+sentence-transformers>=2.2.0
+rank-bm25>=0.2.2
+python-docx>=1.0.0
+numpy>=1.24.0
+tqdm>=4.65.0
+
+# Hire Sense v2 engine, evaluation and demo service
+scipy
+wordfreq
+fastapi
+uvicorn
+pytest
+httpx
