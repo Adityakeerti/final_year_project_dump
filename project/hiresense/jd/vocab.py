@@ -1,4 +1,4 @@
-"""Skill vocabulary: data-derived (Redrob skill names + frequent dataset2 skills) + a small alias table.
+"""Skill vocabulary: data-derived (synthetic candidate skill names + frequent dataset2 skills) + a small alias table.
 
 Build once:  python -m hiresense.jd.vocab   -> hiresense/data_files/skills_vocab.json
 """
@@ -47,8 +47,8 @@ def _norm(s: str) -> str:
 
 
 def build(min_people: int = 30) -> list[str]:
-    from hiresense.data import kaggle_pool, redrob_pool
-    names = {_norm(s.name) for c in redrob_pool() for s in c.skills if s.name}
+    from hiresense.data import kaggle_pool, synthetic_pool
+    names = {_norm(s.name) for c in synthetic_pool() for s in c.skills if s.name}
     cnt = Counter()
     cands, _ = kaggle_pool()
     for c in cands:

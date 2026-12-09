@@ -13,7 +13,7 @@
 
 ## 1. The idea in one paragraph
 
-A recruiter pastes **any job description (JD)**. Hire Sense reads it, works out what the job really requires
+A recruiter pastes a job description (JD). Hire Sense reads it, works out what the job really requires
 (must-haves, nice-to-haves, "not a fit" clauses, experience range, location, notice period), and then scores every
 candidate in the pool by **evidence**: does the candidate's *described work* actually match each requirement?
 It combines meaning-based matching (sentence embeddings) with exact keyword matching (BM25), structured checks
@@ -28,7 +28,7 @@ we **measure** how good the ranking is against a labelled benchmark instead of j
 ```mermaid
 flowchart LR
     subgraph OFFLINE["OFFLINE — once per candidate pool (~4 min for 100K)"]
-        A[Raw data<br/>Redrob JSONL / Kaggle CSV / PDF later] --> B[Adapters<br/>→ common Candidate format]
+        A[Raw data<br/>synthetic candidate JSONL / Kaggle CSV / PDF later] --> B[Adapters<br/>→ common Candidate format]
         B --> C[Chunker<br/>summary + one chunk per job + skills]
         C --> D[Dense encoder<br/>MiniLM embeddings<br/>unique-text cache]
         B --> E[BM25 index<br/>sparse matrix]
@@ -108,10 +108,10 @@ are evidenced, not from the rank number.
   (2) detects section headings ("Must have", "Nice to have", "Not a fit", "What you will do"…) and classifies each
   section by keywords; (3) splits sections into requirement sentences, dropping filler ("We are explicit about
   this") and logistics (handled as constraints); (4) extracts skills using a **data-derived vocabulary**
-  (1,652 skills from Redrob + frequent Kaggle skills, with common English words filtered out using word-frequency
+  (1,652 skills from the synthetic profiles + frequent Kaggle skills, with common English words filtered out using word-frequency
   statistics).
 - **Why rule-based, not an LLM?** Deterministic, explainable, CPU-only, and testable. The previous versions
-  hard-coded one JD; this parser is what makes the engine work for *any* JD.
+  hard-coded one JD; the parser reads common headings and requirement phrasing.
 
 ### 4.3 Chunker — `hiresense/text.py`
 - Splits each candidate into **evidence chunks**: summary, one chunk per job ("title at company: description"),
@@ -121,7 +121,7 @@ are evidenced, not from the rank number.
 
 ### 4.4 Dense retrieval — `hiresense/retrieval/dense.py`
 - Model: `sentence-transformers/all-MiniLM-L6-v2` (384-dim, fast on CPU). Cosine similarity between unit vectors.
-- **Unique-text cache:** only distinct texts are embedded and cached on disk (the 100K Redrob pool has only 8,922
+- **Unique-text cache:** only distinct texts are embedded and cached on disk (the 100K synthetic pool has only 8,922
   distinct chunks). This is why a full 100K build takes ~4 minutes, not hours.
 - **Fixes the PR-1 bug:** PR-1 embedded the *whole* 1,514-word JD, but MiniLM reads only 256 tokens, so it only
   "saw" the company introduction. v2 embeds **each requirement separately** (each well under 256 tokens).
@@ -140,11 +140,11 @@ rewards candidates who cover *many* requirements. Implemented as one matrix prod
 - Okapi BM25 (k1 = 1.2, b = 0.75) implemented on a SciPy sparse matrix (100K docs in ~13 s to index).
 - Query = only the JD's requirement sentences (not the company blurb).
 - **Scaling fix:** PR-1 min-max scaled BM25 within each pool, so the top candidate always got 100% even if weak.
-  v2 divides by the *maximum score the query could attain*, so a score means the same thing in any pool.
+  v2 scales against a theoretical upper bound based on the query and the pool’s term frequencies.
 
 ### 4.7 Structured fit — `hiresense/scoring/structured.py`
 - **skill_ev:** a JD skill used in a described job = 1.0; only listed = at most 0.3 × trust
-  (trust = proficiency × duration × assessment score).
+  (trust averages proficiency and duration, then applies an adjustment for assessment scores where present).
 - **exp_fit:** 1.0 inside the JD's range; −0.25 per year below; −0.10 per year above (floor 0.3). Uses the dated
   career length if the claimed years look inflated.
 - **constraint:** location (city match 1.0 → same country 0.7–0.85 → abroad 0.15–0.5 depending on relocation),
@@ -169,7 +169,7 @@ rules 1–4 flag **74** candidates with almost no overlap between rule types; th
 
   score(c) = ( Σ_i w_i · f_i(c) ) × integrity_multiplier(c)                                       (3)
 
-Weights live in `configs/weights.json`, are **tuned on development JDs only** (JD2, JD3) and evaluated on unseen
+Weights live in `hiresense/data_files/weights.json`, are **tuned on development JDs only** (JD2, JD3) and evaluated on unseen
 test JDs (JD1, JD4). Ties are broken by candidate ID so results are reproducible.
 
 ### 4.10 Explanations — `hiresense/pipeline.py::_row`
@@ -237,7 +237,7 @@ nDCG@10, MRR 0.883 vs 0.646 — present this as the realistic estimate.
 
 | Dataset | Size | Role | Caveat |
 |---|---|---|---|
-| Redrob hackathon pool | 100,000 synthetic profiles | main benchmark + demo | only 44 unique job descriptions (templated); planted traps |
+| Synthetic challenge pool | 100,000 synthetic profiles | main benchmark + demo | only 44 unique job descriptions (templated); planted traps |
 | Kaggle "Resume Dataset – Structured" | 54,933 rows → 17,938 unique | real-résumé benchmark | duplicates removed; no job descriptions, only titles/skills/abilities |
 | resume_dataset_2 | 815 | smoke test only | role written verbatim in the text → leakage |
 
@@ -259,7 +259,7 @@ nDCG@10, MRR 0.883 vs 0.646 — present this as the realistic estimate.
 ---
 
 ## 9. Limitations (state these honestly)
-1. Redrob data is synthetic and templated (44 job descriptions), so absolute scores are optimistic; the Kaggle
+1. The challenge data is synthetic and templated (44 job descriptions), so absolute scores are optimistic; the Kaggle
    benchmark is the real-résumé check.
 2. Labels are LLM-only (two Claude models as annotators + Claude adjudicator, same family → possibly correlated
    errors); no human verification (team in exams). A human spot-check is planned for Phase-II (roadmap M8).
@@ -273,7 +273,7 @@ nDCG@10, MRR 0.883 vs 0.646 — present this as the realistic estimate.
 
 ### 10.1 What runs today — `project/app/`
 - **`app/api.py`** (FastAPI). At start-up a background thread builds one `Engine` per candidate pool
-  (Redrob 100K ≈ 17 s, Kaggle résumés 17.9K ≈ 10 s, warm embedding cache), so the page opens immediately and shows
+  (synthetic 100K ≈ 17 s, Kaggle résumés 17.9K ≈ 10 s, warm embedding cache), so the page opens immediately and shows
   "Preparing candidate pools…" until they are ready. Ranking calls share one lock because the engines share an
   on-disk embedding cache.
 - **`app/static/`** (plain HTML/CSS/JS, no framework, no external requests, no login): the recruiter page.
@@ -308,12 +308,12 @@ flowchart LR
 ## 11. Likely viva questions (with short answers)
 - **Why not just use ChatGPT to rank?** Cost and latency for 100K candidates, non-deterministic scores, and
   hallucination risk. We use LLMs only offline to help create labels, and we disclose it.
-- **How do you know your ranking is good?** A labelled benchmark (pooled, two annotators + human adjudication),
+- **How do you know your ranking is good?** A labelled benchmark (pooled, two LLM annotators + LLM adjudication),
   standard IR metrics, baselines, ablations and a second real-résumé benchmark.
 - **What stops keyword stuffing?** Coverage uses work descriptions, not skill lists; listed skills count ≤ 0.3;
   the old repo's failure on stuffed profiles is our evidence.
 - **Why cosine similarity / why MiniLM?** Normalised embeddings make cosine a dot product (fast); MiniLM is small
-  and CPU-friendly; larger models are compared in ablations.
+  and CPU-friendly. The ablations measure ranking features.
 - **What is nDCG?** Formula (4): relevance gain discounted by position, normalised by the best possible ordering.
 - **How is fraud detected?** Six explainable rules (§4.8); on the pool they flag 74 profiles vs ~80 planted.
 - **What if a JD has no "Must have" section?** The parser falls back to sentences with requirement cues.

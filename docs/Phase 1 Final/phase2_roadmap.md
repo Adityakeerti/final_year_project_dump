@@ -8,15 +8,15 @@
 
 ---
 
-## A. DONE — Phase-I Final (shown on ~5 Dec 2026)
+## A. Phase-I implementation status
 
 | # | Deliverable | Where | Evidence |
 |---|---|---|---|
-| 1 | v2 ranking engine (any JD, written from scratch): JD parser, chunked dense + BM25 hybrid, requirement-level coverage, structured fit, integrity checks, weighted fusion, grounded explanations | `project/hiresense/` | `architecture.md` §4 |
-| 2 | Labelled benchmark: 4 JDs × 100K pool, pooled, 744 graded labels, 2 independent LLM annotators + LLM adjudicator, κw reported | `project/labeling/final/qrels.csv` | `results.md` §1 |
-| 3 | Baselines (random, BM25, dense, PR-1, old repo) and dev/test split | `project/eval/baselines.py` | `results.md` §2 |
-| 4 | Weight tuning on dev JDs only; test nDCG@10 0.875 vs BM25 0.459, PR-1 0.427 | `project/configs/weights.json` | `results.md` §2 |
-| 5 | Ablations, keyword-stuffing robustness, integrity validation, real-résumé benchmark (17.9K Kaggle), efficiency | `project/eval/` | `results.md` §3–7 |
+| 1 | v2 ranking engine (written for multiple job descriptions): JD parser, chunked dense + BM25 hybrid, requirement-level coverage, structured fit, integrity checks, weighted fusion, grounded explanations | `project/hiresense/` | `architecture.md` §4 |
+| 2 | Labelled benchmark: 4 JDs × 100K pool, pooled, 744 graded labels, 2 independent LLM annotators + LLM adjudicator, κw reported | `project/benchmark/labeling/final/qrels.csv` | `results.md` §1 |
+| 3 | Baselines (random, BM25, dense, PR-1, old repo) and dev/test split | `project/benchmark/baselines.py` | `results.md` §2 |
+| 4 | Weight tuning on dev JDs only; test nDCG@10 0.875 vs BM25 0.459, PR-1 0.427 | `project/hiresense/data_files/weights.json` | `results.md` §2 |
+| 5 | Ablations, keyword-stuffing robustness, integrity validation, real-résumé benchmark (17.9K Kaggle), efficiency | `project/benchmark/` | `results.md` §3–7 |
 | 6 | **Demo: FastAPI service + recruiter web page (no login)**: paste/upload a JD → what the engine understood → ranked shortlist with requirement fit, score, integrity flags, availability → candidate drawer with evidence, gaps, score breakdown, full profile → CSV export. Two pools (100K synthetic, 17.9K real résumés) | `project/app/` | screenshots in `docs/Phase 1 Final/screenshots/`; `tests/test_api.py` |
 | 7 | Unit/API tests (metrics + API) | `project/tests/` | `pytest`: 7 passed |
 | 8 | Documentation for hand-over and viva | `docs/Phase 1 Final/` | this folder |
@@ -48,7 +48,7 @@ the ranking gets one **measured** improvement. Every item has an acceptance test
 | M5 | **Cross-encoder re-ranker** (ms-marco-MiniLM-L-6-v2) on top-200 | Ablation on the existing benchmark: keep it only if test nDCG@10 improves; report latency cost |
 | M6 | **NLI constraint gate** (nli-deberta-v3-small) for location/work mode stated in free text | Ablation as in M5 |
 | M7 | **Fixes from Phase-I findings:** (a) BM25 indexes work descriptions only (stuffing fix); (b) redesign or drop `skill_ev` (no test gain); (c) make `overlapping_jobs` informational on real résumés (it fires on 17 % of the Kaggle pool, where concurrent jobs are normal) | Re-run `eval.stuffing_eval` and `eval.experiments ablate`; show before/after |
-| M8 | **Human spot-check of labels** (≈50 items, 2 members, after exams) using `labeling/review_app.py` | Human–LLM κw reported; removes the "no human verification" limitation |
+| M8 | **Human spot-check of labels** (≈50 items, 2 members, after exams) using `benchmark/labeling/review_app.py` | Human–LLM κw reported; removes the "no human verification" limitation |
 
 ---
 

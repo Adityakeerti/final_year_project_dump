@@ -8,16 +8,16 @@
 
 ---
 
-## 1. Benchmark (Redrob 100K pool, 4 JDs)
+## 1. Benchmark (synthetic 100K pool, 4 JDs)
 
 | | |
 |---|---|
-| Candidate pool | 100,000 synthetic profiles (Redrob hackathon bundle) |
+| Candidate pool | 100,000 synthetic profiles (original challenge bundle) |
 | Job descriptions | JD1 Senior AI Engineer (official), JD2 Senior Data Engineer, JD3 Python Backend, JD4 Data Scientist (Forecasting) |
 | Split | **dev = JD2, JD3** (weights tuned here) · **test = JD1, JD4** (never used for tuning) |
 | Pooling | top-30 of every system + stratified random; 744 labelled candidate–JD pairs (JD1 184, JD2 200, JD3 191, JD4 169) |
-| Labels | 0–4 rubric (`project/labeling/rubrics/rubric.md`); final = adjudicator on 91 disagreements, A/B consensus (lower grade) on 653 agreed |
-| Files | `project/labeling/final/qrels.csv`, `project/labeling/final/agreement.md` |
+| Labels | 0–4 rubric (`project/benchmark/labeling/rubrics/rubric.md`); final = adjudicator on 91 disagreements, lower A/B grade on 653 other items, including 115 unequal grades |
+| Files | `project/benchmark/labeling/final/qrels.csv`, `project/benchmark/labeling/final/agreement.md` |
 
 ### 1.1 Label reliability
 | JD | κw (A vs B) | Exact A=B | Blind audit: κw (adjudicator vs consensus) | Audit within 1 grade |
@@ -33,7 +33,7 @@ on JD1 and was replaced. JD1's lower audit agreement is a known weakness (hardes
 
 ## 2. Main results (Table 7.1 for the report)
 
-nDCG@10 / P@10 (relevant = grade ≥ 3). judged@10 = 1.0 for every system (every top-10 candidate is labelled).
+nDCG@10 / P@10 (relevant = grade ≥ 3). Judged@10 is 1.0 for S1–S6 wherever a run exists. S0 has judged@10 = 0.0 on all four JDs.
 
 | System | JD1 (test) | JD4 (test) | **Test mean** | JD2 (dev) | JD3 (dev) | Dev mean |
 |---|---|---|---|---|---|---|
@@ -45,7 +45,7 @@ nDCG@10 / P@10 (relevant = grade ≥ 3). judged@10 = 1.0 for every system (every
 | S5 v2 (default weights) | 0.749 / 0.9 | 0.793 / 0.8 | 0.771 / 0.85 | 0.872 | 0.761 | 0.817 |
 | **S6 v2 (tuned on dev)** | **0.847 / 1.0** | **0.903 / 1.0** | **0.875 / 1.00** | 1.000 | 0.867 | 0.933 |
 
-Source: `project/eval/results/redrob_results.csv` (`python -m eval.experiments evaluate`).
+Source: `project/benchmark/results/synthetic_results.csv` (`python -m benchmark.experiments evaluate`).
 
 **How to read it**
 - On the unseen test JDs, tuned v2 roughly **doubles** nDCG@10 over BM25 (0.459 → 0.875) and PR-1 (0.427 → 0.875);
@@ -56,7 +56,7 @@ Source: `project/eval/results/redrob_results.csv` (`python -m eval.experiments e
   in the skills list).
 - JD2 = 1.000 is a **dev** JD (weights were tuned on it) — do not headline it.
 - Tuning: coordinate search over 9 weights on JD2+JD3; dev 0.817 → 0.933, test 0.771 → 0.875
-  (`project/configs/weights.json`). The largest tuned weight is constraint fit (0.2).
+  (`project/hiresense/data_files/weights.json`). The largest tuned weight is constraint fit (0.2).
 
 ---
 
@@ -72,7 +72,7 @@ Source: `project/eval/results/redrob_results.csv` (`python -m eval.experiments e
 | requirement coverage | 0.753 | 0.858 | core matcher; large effect on dev |
 | experience fit | 0.848 | 0.875 | helps dev only |
 | skill evidence | 0.914 | 0.881 | **no help on test** (slightly better without) — candidate for removal/redesign |
-Source: `project/eval/results/ablations.md`. Some ablated rankings surface unlabelled candidates
+Source: `project/benchmark/results/ablations.md`. Some ablated rankings surface unlabelled candidates
 (judged@10 0.75–0.95), which count as non-relevant, so drops are slightly overstated.
 
 ---
@@ -87,9 +87,8 @@ the text so systems must use skills/abilities evidence; relevance = job family f
 | S1 BM25 | 0.641 | 0.655 | 0.675 | 0.646 |
 | S2 Dense MiniLM | 0.630 | 0.630 | 0.625 | 0.729 |
 | **S5 v2 (default weights)** | **0.707** | **0.724** | 0.675 | **0.883** |
-Source: `project/eval/results/kaggle_bench.csv`.
-- On real résumés the gain is **modest** (+0.07 nDCG@10, +0.24 MRR over BM25, equal P@10). This is the realistic
-  estimate; the Redrob numbers are optimistic because that data is templated (only 44 distinct job descriptions).
+Source: `project/benchmark/results/kaggle_bench.csv`.
+- On real résumés the gain is **modest** (+0.07 nDCG@10, +0.24 MRR over BM25, equal P@10). The synthetic benchmark uses only 44 distinct work descriptions. In the real-résumé benchmark, ability text retained matching role terms in 4,300 of the 8,920 records with a strict job-family label.
 - Failure case: v2 scored 0.0 on the sysadmin JD under strict labels; its top-10 were genuine sysadmins whose
   headlines said "Network Administrator + Systems Administrator" etc. Multi-family labels were added **after** this
   analysis (disclosed) and are reported alongside the strict ones.
@@ -100,18 +99,18 @@ Source: `project/eval/results/kaggle_bench.csv`.
 
 All JD skills appended (as "expert, 36 months") to up to 100 grade-0 profiles per JD; whole 100K pool re-ranked.
 
-| JD | BM25 median rank (before → after) / entered top-100 | PR-1 | v2 (tuned) |
+| JD | BM25 median rank (before → after) / count in top-100 | PR-1 | v2 (tuned) |
 |---|---|---|---|
 | JD1 | 14,045 → 848 / 4→4 | 39,849 → 12,314 / 3→3 | 36,996 → 8,519 / 2→2 |
 | JD2 | 71,723 → 4,361 / 0→0 | 53,355 → 16,959 / 0→0 | 60,034 → 7,044 / 0→0 |
 | JD3 | 52,918 → 575 / **0→7** | 51,538 → 26,470 / 0→0 | 52,934 → 8,306 / 0→0 |
 | JD4 | 42,039 → 2,312 / 0→0 | 42,851 → 23,487 / 0→0 | 50,413 → 11,505 / 0→0 |
-Source: `project/eval/results/stuffing_eval.md`.
+Source: `project/benchmark/results/stuffing_eval.md`.
 - BM25 is the most vulnerable (7 stuffed profiles entered the top-100 for JD3).
-- v2 kept **every** stuffed profile out of the top-100 but is **not immune** (median rank rose ~28K–53K places),
+- No stuffed profile newly entered v2’s top 100. Two JD1 profiles stayed in the top 100. The median rank improved by about 28K–53K places
   because its BM25 component also indexes the skills list and listed skills earn up to 0.3 skill evidence.
   Phase-II fix to test: index only work descriptions for BM25.
-- PR-1's small movement is accidental: its text builder truncates at 1,500 characters, cutting off appended skills.
+- PR-1 limits candidate text to 1,500 characters and reads at most 15 listed skills. Both limits can hide appended terms.
 
 ---
 
@@ -119,7 +118,7 @@ Source: `project/eval/results/stuffing_eval.md`.
 
 - Flag rate on the unmodified 100K pool: **74 / 100,000 (0.074 %)**; the dataset README states ~80 planted honeypots.
   PR-1 flagged 46 and had a bug (it read assessment scores from a non-existent field).
-- Synthetic corruption of 500 clean profiles per setting (`project/eval/results/integrity_eval.md`):
+- Synthetic corruption of 500 clean profiles per setting (`project/benchmark/results/integrity_eval.md`):
 
 | Anomaly | Below threshold | At/above threshold |
 |---|---|---|
@@ -142,17 +141,17 @@ Source: `project/eval/results/stuffing_eval.md`.
 | Engine build, cold (embed all chunks) | ~219 s (measured while other jobs shared the CPU) |
 | Rank all 100K + explain top-100, per JD | **2.3–2.4 s** |
 | Peak RAM | 3.4 GB |
-Source: `project/eval/results/efficiency.md`. (PR-1's dense baseline needed 2,560 s just to embed 100K full texts.)
+Source: `project/benchmark/results/efficiency.md`. (PR-1's dense baseline needed 2,560 s just to embed 100K full texts.)
 
 ---
 
 ## 8. Limitations to state in the report
 1. LLM-only labels (two Claude models + Claude adjudicator), no human verification; same model family → correlated errors possible; JD1 audit agreement only κw 0.57.
-2. Redrob data is synthetic and templated (44 distinct job descriptions) → optimistic absolute scores; real-résumé gain is modest.
+2. The challenge data is synthetic and templated (44 distinct job descriptions) → optimistic absolute scores; real-résumé gain is modest.
 3. Weights tuned on only 2 dev JDs; 2 test JDs; small number of queries.
 4. The constraint feature's large effect reflects the rubric's labelling policy.
 5. v2 is not fully robust to keyword stuffing; skill-evidence feature did not help on test JDs.
 6. Integrity thresholds were set by inspecting the data; validated only with synthetic corruption.
 7. dataset2 uses weak (headline-family) labels; one label variant was added post-hoc (disclosed).
-8. The `overlapping_jobs` integrity rule flags 3,056 of 17,938 real résumés (17 %) versus 0.074 % of the Redrob
+8. The `overlapping_jobs` integrity rule flags 3,056 of 17,938 real résumés (17 %) versus 0.074 % of the synthetic dataset
    pool: concurrent jobs are normal in real careers, so this rule does not transfer to real data (Phase-II fix).

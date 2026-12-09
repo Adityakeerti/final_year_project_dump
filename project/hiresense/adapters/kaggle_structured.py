@@ -2,7 +2,7 @@
 
 Data-quality facts (verified 2026-11-26, see docs/final_plan.md §2.3):
   * 54,933 person rows but every résumé appears >= 3 times with different person_ids
-    (17,934 unique experience signatures). We keep the lowest person_id of each group.
+    (17,938 profiles after de-duplication). We keep the lowest person_id of each group.
   * Skill rows are duplicated within a person; we de-duplicate case-insensitively.
   * `01_people.name` is actually the résumé headline / target title (no real names).
   * "abilities" are line-wrapped fragments of free text; we re-join them into a summary.

@@ -12,7 +12,7 @@ Features per candidate (all ~[0,1]):
   bm25         lexical match of the JD requirement text, scaled by the query's max attainable score
   skill_ev     JD skills evidenced in job descriptions (1.0) vs only listed (<=0.3)
   exp_fit      experience-range fit;  constraint  location / notice / work-mode fit
-score = (w . features) * integrity_multiplier ; weights from configs/weights.json (tuned on dev JDs)
+score = (w . features) * integrity_multiplier ; weights from hiresense/data_files/weights.json (tuned on dev JDs)
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from hiresense.scoring import integrity, structured
 from hiresense.text import chunks, full_text
 
 FEATURES = ["cov_must", "cov_duty", "cov_nice", "cov_recent", "neg", "bm25", "skill_ev", "exp_fit", "constraint"]
-WEIGHTS_FILE = Path(__file__).resolve().parent.parent / "configs" / "weights.json"
+WEIGHTS_FILE = Path(__file__).resolve().parent / "data_files" / "weights.json"
 DEFAULT_WEIGHTS = {"cov_must": 0.35, "cov_duty": 0.10, "cov_nice": 0.05, "cov_recent": 0.10, "neg": -0.10,
                    "bm25": 0.10, "skill_ev": 0.10, "exp_fit": 0.10, "constraint": 0.10}
 

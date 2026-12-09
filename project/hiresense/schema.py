@@ -1,6 +1,6 @@
 """Source-agnostic data model for Hire Sense v2.
 
-Every data source (Redrob JSON, Kaggle structured CSVs, later PDF résumés) is converted
+Every data source (synthetic JSON, Kaggle structured CSVs, later PDF résumés) is converted
 into these dataclasses by an adapter. Fields a source does not provide stay None/empty,
 and every scorer must treat missing data as "unknown", never as "bad".
 """
@@ -46,7 +46,7 @@ class Education:
 
 @dataclass
 class Signals:
-    """Platform behaviour signals (Redrob only). Never used for relevance; shown as availability."""
+    """Platform behaviour signals (synthetic pool only). Never used for relevance; shown as availability."""
     last_active: Optional[date] = None
     open_to_work: Optional[bool] = None
     response_rate: Optional[float] = None

@@ -12,7 +12,7 @@ is what the Phase-II portal will extend (PostgreSQL, PDF intake, feedback).
   POST /api/rank     {jd_text, pool, top_n}   ranked shortlist with explanations, flags, availability
   GET  /api/candidates/{pool}/{id}       full profile of one candidate
 
-Engines take ~15 s (Redrob 100K, warm embedding cache) to build, so they are built in a background thread at
+Engines take ~15 s (synthetic 100K, warm embedding cache) to build, so they are built in a background thread at
 startup; until a pool is ready, /api/rank answers 503 and the page shows "loading".
 """
 
@@ -45,7 +45,7 @@ class Pool:
     loader: Callable[[], list]
     include_titles: bool = True
     sample_dir: Path | None = None
-    weights: dict | None = None      # None -> configs/weights.json (tuned on Redrob dev JDs)
+    weights: dict | None = None      # None -> hiresense/data_files/weights.json (tuned on the synthetic benchmark dev JDs)
     status: str = "waiting"          # waiting | loading | ready | error
     error: str = ""
     engine: object = None
@@ -56,16 +56,17 @@ class Pool:
 
 
 def default_pools() -> dict[str, Pool]:
-    from hiresense.data import kaggle_pool, redrob_pool
+    from hiresense.data import kaggle_pool, synthetic_pool
     from hiresense.pipeline import DEFAULT_WEIGHTS
     return {
-        "redrob": Pool("redrob", "Redrob profiles (100K, synthetic)",
-                       "Synthetic candidate profiles from the Redrob hackathon bundle, with platform signals.",
-                       redrob_pool, include_titles=True, sample_dir=ROOT / "labeling" / "jds"),
+        "synthetic": Pool("synthetic", "Synthetic candidates (100K)",
+                       "Synthetic profiles from the original challenge dataset, with platform signals.",
+                       synthetic_pool, include_titles=True, sample_dir=ROOT / "benchmark" / "labeling" / "jds"),
         # job titles are removed for this pool, the same setting as the real-résumé benchmark (results.md §4)
         "resumes": Pool("resumes", "Real résumés (17.9K, Kaggle)",
                         "De-duplicated real résumés (Kaggle 'Resume Dataset - Structured'); job titles hidden.",
-                        lambda: kaggle_pool()[0], include_titles=False, sample_dir=ROOT / "labeling" / "jds_kaggle",
+                        lambda: kaggle_pool()[0], include_titles=False,
+                        sample_dir=ROOT / "benchmark" / "labeling" / "jds_kaggle",
                         weights=dict(DEFAULT_WEIGHTS)),   # the setting measured in results.md §4
     }
 
@@ -92,7 +93,7 @@ class JDIn(BaseModel):
 
 
 class RankIn(JDIn):
-    pool: str = "redrob"
+    pool: str = "synthetic"
     top_n: int = Field(50, ge=1, le=200)
 
 

@@ -1,6 +1,6 @@
 import math
 
-from eval.metrics import average_precision, mrr, ndcg_at_k, precision_at_k
+from benchmark.metrics import average_precision, mrr, ndcg_at_k, precision_at_k
 
 
 def test_ndcg_perfect_and_hand_computed():

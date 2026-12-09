@@ -1,8 +1,8 @@
 """Profile integrity (fraud / honeypot) checks. JD-independent; each rule returns evidence.
 
-Rules and thresholds (docs/final_plan.md §5). On the Redrob 100K pool, rules 1-4 flag 74
+Rules and thresholds (docs/final_plan.md §5). On the synthetic 100K pool, rules 1-4 flag 74
 candidates with almost no overlap between rule types (README states ~80 planted honeypots);
-rules 5-6 never fire on Redrob but are valid checks for real résumés.
+rules 5-6 never fire on the synthetic benchmark but are valid checks for real résumés.
 Thresholds were chosen by inspecting anomaly distributions (unsupervised); detection quality is
 measured separately with synthetic corruption (eval/integrity_eval.py).
 """

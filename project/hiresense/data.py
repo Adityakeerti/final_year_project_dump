@@ -6,10 +6,9 @@ import pickle
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REDROB_DIR = ROOT / "dataset" / "[PUB] India_runs_data_and_ai_challenge" / "India_runs_data_and_ai_challenge"
-REDROB_JSONL = REDROB_DIR / "candidates.jsonl"
-REDROB_SAMPLE = REDROB_DIR / "sample_candidates.json"
-KAGGLE_DIR = ROOT / "dataset" / "extracted" / "dataset2"
+SYNTHETIC_DIR = ROOT / "dataset" / "synthetic"
+SYNTHETIC_JSONL = SYNTHETIC_DIR / "candidates.jsonl"
+KAGGLE_DIR = ROOT / "dataset" / "resumes"
 CACHE = ROOT / "dataset" / "cache"
 
 
@@ -25,9 +24,9 @@ def _cached(name: str, build):
     return obj
 
 
-def redrob_pool():
-    from hiresense.adapters import redrob
-    return _cached("redrob_100k", lambda: redrob.load(REDROB_JSONL))
+def synthetic_pool():
+    from hiresense.adapters import synthetic
+    return _cached("synthetic_100k", lambda: synthetic.load(SYNTHETIC_JSONL))
 
 
 def kaggle_pool():

@@ -1,6 +1,6 @@
 """Dense encoder with a persistent unique-text cache.
 
-Only unique strings are embedded (the Redrob pool has 100K candidates but only ~3.3K unique
+Only unique strings are embedded (the synthetic pool has 100K candidates but only ~3.3K unique
 summaries and 44 unique job descriptions), and embeddings are cached on disk per model, so
 re-ranking for a new JD only needs to embed the JD's requirement sentences.
 """

@@ -1,4 +1,4 @@
-# Core dependencies for SmartHire AI Screening Engine (CPU-compatible)
+# Core dependencies for Hire Sense (CPU-compatible)
 torch>=2.0.0
 transformers>=4.30.0
 sentence-transformers>=2.2.0
